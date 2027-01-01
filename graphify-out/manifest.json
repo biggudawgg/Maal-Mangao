@@ -1,0 +1,172 @@
+{
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\metadata.json": {
+    "mtime": 1798783075.7313087,
+    "ast_hash": "7bd8a557c18a03a9b29be894b76ce8d9",
+    "semantic_hash": "7bd8a557c18a03a9b29be894b76ce8d9"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\package.json": {
+    "mtime": 1798783075.7313087,
+    "ast_hash": "043722d8f88e70f55fa3970de642bb25",
+    "semantic_hash": "043722d8f88e70f55fa3970de642bb25"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\server.ts": {
+    "mtime": 1798783075.7634718,
+    "ast_hash": "d426951cabc5198d3ea8406491494341",
+    "semantic_hash": "d426951cabc5198d3ea8406491494341"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\App.tsx": {
+    "mtime": 1798783075.7650163,
+    "ast_hash": "fbb0f14f005673becf41afaa4f8d2d45",
+    "semantic_hash": "fbb0f14f005673becf41afaa4f8d2d45"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\components\\ClarificationModal.tsx": {
+    "mtime": 1798783075.7700024,
+    "ast_hash": "fdf5a0957790205a3717f1505692b326",
+    "semantic_hash": "fdf5a0957790205a3717f1505692b326"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\components\\DemoView.tsx": {
+    "mtime": 1798783075.7710028,
+    "ast_hash": "bef8d74a28830ca495f299b21d169fc1",
+    "semantic_hash": "bef8d74a28830ca495f299b21d169fc1"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\components\\LoginView.tsx": {
+    "mtime": 1798783075.7720873,
+    "ast_hash": "59607b7cf5f24e42f26e51e0b193e018",
+    "semantic_hash": "59607b7cf5f24e42f26e51e0b193e018"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\components\\PWAInstallButton.tsx": {
+    "mtime": 1798783075.7720873,
+    "ast_hash": "1c9a6933d57304c5e9b12a0377b4ca51",
+    "semantic_hash": "1c9a6933d57304c5e9b12a0377b4ca51"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\components\\SettingsView.tsx": {
+    "mtime": 1798783075.773242,
+    "ast_hash": "7a2c855836e85eb895d497ef10754f92",
+    "semantic_hash": "7a2c855836e85eb895d497ef10754f92"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\components\\SummaryView.tsx": {
+    "mtime": 1798783075.773745,
+    "ast_hash": "9bb7f9e1dd3df81af0b2c266ce06636c",
+    "semantic_hash": "9bb7f9e1dd3df81af0b2c266ce06636c"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\hooks\\useOnlineStatus.ts": {
+    "mtime": 1798783075.7742605,
+    "ast_hash": "4a08f5671abffff3ede7a1962272ccb4",
+    "semantic_hash": "4a08f5671abffff3ede7a1962272ccb4"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\hooks\\usePWAInstall.ts": {
+    "mtime": 1798783075.7742605,
+    "ast_hash": "8d08fb7459fbe1ef102f8c16ce432abd",
+    "semantic_hash": "8d08fb7459fbe1ef102f8c16ce432abd"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\main.tsx": {
+    "mtime": 1798783075.7762687,
+    "ast_hash": "4628235cc4e311b089c78a9f16cc004f",
+    "semantic_hash": "4628235cc4e311b089c78a9f16cc004f"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\server\\agent.ts": {
+    "mtime": 1798783075.7772694,
+    "ast_hash": "143dda00c0d29d3ca28c83c5807bf892",
+    "semantic_hash": "143dda00c0d29d3ca28c83c5807bf892"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\server\\auth.ts": {
+    "mtime": 1798783075.7782888,
+    "ast_hash": "eadb70222723fe39c0ec0f7e76df0ded",
+    "semantic_hash": "eadb70222723fe39c0ec0f7e76df0ded"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\server\\geminiClient.ts": {
+    "mtime": 1798783075.7782888,
+    "ast_hash": "2f2d2de52817d9a90712c88637f60331",
+    "semantic_hash": "2f2d2de52817d9a90712c88637f60331"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\shared\\kiranaCatalog.ts": {
+    "mtime": 1798783075.7802684,
+    "ast_hash": "ff9f55da4fad551009175bed3171d821",
+    "semantic_hash": "ff9f55da4fad551009175bed3171d821"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\shared\\types.ts": {
+    "mtime": 1798783075.783293,
+    "ast_hash": "9e2e33b37465a18958e3f7e8cb9bdd68",
+    "semantic_hash": "9e2e33b37465a18958e3f7e8cb9bdd68"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\storage\\shopStorage.ts": {
+    "mtime": 1798783075.7862608,
+    "ast_hash": "0d6069a843c115fb93ac7e609b800245",
+    "semantic_hash": "0d6069a843c115fb93ac7e609b800245"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\voice\\audioRecorder.ts": {
+    "mtime": 1798783075.7871976,
+    "ast_hash": "7734f99052a9c2d11ec2baa33d702426",
+    "semantic_hash": "7734f99052a9c2d11ec2baa33d702426"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\voice\\sarvamStub.ts": {
+    "mtime": 1798783075.7871976,
+    "ast_hash": "b180c98abc3990b0a9d2698322df3766",
+    "semantic_hash": "b180c98abc3990b0a9d2698322df3766"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\voice\\speechProvider.ts": {
+    "mtime": 1798783075.7884128,
+    "ast_hash": "436a991fc10df661f4be7059827df174",
+    "semantic_hash": "436a991fc10df661f4be7059827df174"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\voice\\tts.ts": {
+    "mtime": 1798783075.7884128,
+    "ast_hash": "ad298a67b90dfc6f735ad6e896ff2fd7",
+    "semantic_hash": "ad298a67b90dfc6f735ad6e896ff2fd7"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\tests\\agent.test.ts": {
+    "mtime": 1798783075.789412,
+    "ast_hash": "bf7d643633920f18401d97d1d0da1d07",
+    "semantic_hash": "bf7d643633920f18401d97d1d0da1d07"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\tsconfig.json": {
+    "mtime": 1798783075.789412,
+    "ast_hash": "2de9f217c95441252a07934c780f6f4d",
+    "semantic_hash": "2de9f217c95441252a07934c780f6f4d"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\vite.config.ts": {
+    "mtime": 1798783075.790773,
+    "ast_hash": "9dd0248f99564657d474e21179605d28",
+    "semantic_hash": "9dd0248f99564657d474e21179605d28"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\README.md": {
+    "mtime": 1798783075.7293074,
+    "ast_hash": "cda4847398c7673879f3e7e234b3e12a",
+    "semantic_hash": "cda4847398c7673879f3e7e234b3e12a"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\index.html": {
+    "mtime": 1798783075.7313087,
+    "ast_hash": "05d2bb65c096738c967e1c954c2f6a96",
+    "semantic_hash": "05d2bb65c096738c967e1c954c2f6a96"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\public\\apple-touch-icon.png": {
+    "mtime": 1798783075.7326293,
+    "ast_hash": "2d36cf8147744b722dc3ccfc6d845b96",
+    "semantic_hash": "2d36cf8147744b722dc3ccfc6d845b96"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\public\\icon.svg": {
+    "mtime": 1798783075.7326293,
+    "ast_hash": "d3cb0b242db255687b5c3377571dd784",
+    "semantic_hash": "d3cb0b242db255687b5c3377571dd784"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\public\\pwa-192x192.png": {
+    "mtime": 1798783075.7326293,
+    "ast_hash": "922cf33a7bd4503f0cfcd9e500bdef13",
+    "semantic_hash": "922cf33a7bd4503f0cfcd9e500bdef13"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\public\\pwa-512x512.png": {
+    "mtime": 1798783075.7619307,
+    "ast_hash": "4a2ff7d320dafc4281eb013197aa830f",
+    "semantic_hash": "4a2ff7d320dafc4281eb013197aa830f"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\public\\pwa-maskable-512x512.png": {
+    "mtime": 1798783075.7624664,
+    "ast_hash": "1e5eb6c99dbeae4fb1157884df305817",
+    "semantic_hash": "1e5eb6c99dbeae4fb1157884df305817"
+  },
+  "C:\\Users\\vivek\\graphify-workspace\\Maal-Mangao\\src\\assets\\images\\kirana_shop_hero_1795850587490.jpg": {
+    "mtime": 1798783075.7700024,
+    "ast_hash": "c6a79c4a16d10438df3d19c3b7c424c4",
+    "semantic_hash": "c6a79c4a16d10438df3d19c3b7c424c4"
+  }
+}

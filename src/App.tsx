@@ -696,6 +696,12 @@ export default function App() {
           listName={activeList?.name}
           settings={settings}
           authToken={authToken}
+          onEditLine={(id, quantity, unit) => {
+            updateActiveListItems(rows => rows.map(row => row.id === id
+              ? { ...row, quantity, unit, updatedAt: new Date().toISOString() } : row));
+            setWhatsappMessage(null);
+            setWhatsappUrl(null);
+          }}
           whatsappUrlOverride={whatsappUrl}
           whatsappMessageOverride={whatsappMessage}
           onUpdateSettings={(next) => {
@@ -778,7 +784,7 @@ export default function App() {
                       ? 'Listening... Tap mic again to add item'
                       : 'Sun rahe hain... Release or tap to send'
                     : isProcessing
-                      ? 'Gemini samajh raha hai...'
+                      ? 'Processing your note…'
                       : 'Tap or Hold & Speak any item'}
                 </p>
 
@@ -795,11 +801,12 @@ export default function App() {
                     >
                       <button
                         type="button"
+                        onClick={event => { if (event.detail === 0) void handleMicPointerDown(); }}
                         onPointerDown={handleMicPointerDown}
                         onPointerUp={handleMicPointerUp}
                         onContextMenu={(e) => e.preventDefault()}
                         disabled={isProcessing}
-                        aria-label={isRecording ? 'Stop and send voice' : 'Tap or hold and speak'}
+                        aria-pressed={isRecording} aria-busy={isProcessing} aria-label={isRecording ? 'Stop and send voice' : 'Tap or hold and speak'}
                         className={`relative flex h-36 w-36 select-none flex-col items-center justify-center rounded-full text-white shadow-[0_14px_30px_-6px_rgba(217,72,15,0.55)] transition-transform active:scale-95 touch-none disabled:opacity-70 ${
                           isRecording
                             ? 'bg-[#B83B0A]'

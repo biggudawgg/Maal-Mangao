@@ -18,6 +18,7 @@ import { playFeedbackBeep } from '../voice/tts.ts';
 
 interface SummaryViewProps {
   items: StockItem[];
+  onEditLine: (id: string, quantity: number, unit: string) => void;
   listName?: string;
   settings: ShopSettings;
   authToken?: string;
@@ -50,11 +51,11 @@ function buildOrderMessage(items: StockItem[], settings: ShopSettings): string {
     const qty =
       item.quantity && item.quantity > 0
         ? ` - ${item.quantity}${item.unit ? ' ' + item.unit : ''}`
-        : item.unit
-          ? ` - 1 ${item.unit}`
-          : '';
-    const asked = item.asked_count > 1 ? ` (asked ${item.asked_count}x)` : '';
-    return `${idx + 1}. ${item.name}${qty}${asked}`;
+        : ' - quantity to confirm';
+    return `${idx + 1}. ${item.name}${qty}`;
+
+
+
   });
   return [
     greeting,
@@ -76,6 +77,7 @@ function buildWaLink(phone: string, message: string): string {
 
 export const SummaryView: React.FC<SummaryViewProps> = ({
   items,
+  onEditLine,
   listName,
   settings,
   authToken,
@@ -121,12 +123,17 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
   };
 
   const sortedItems = sortByDemand(items);
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const missing = sortedItems.filter(item => !item.quantity || item.quantity <= 0);
+  const visible = missingOnly ? missing : sortedItems;
+  const useOverride = !hasEditedSupplier && missing.length === 0 && whatsappMessageOverride && whatsappUrlOverride;
   const message =
-    !hasEditedSupplier && whatsappMessageOverride
+    useOverride && whatsappMessageOverride
       ? whatsappMessageOverride
       : buildOrderMessage(sortedItems, liveSettings);
   const waUrl =
-    !hasEditedSupplier && whatsappUrlOverride
+    useOverride && whatsappUrlOverride
       ? whatsappUrlOverride
       : buildWaLink(supplierPhoneDraft, message);
 
@@ -287,7 +294,15 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-3">
-              {sortedItems.map((item, index) => (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Order filter">
+                <button disabled={!!editing} onClick={() => setMissingOnly(false)} aria-pressed={!missingOnly}
+                  className="rounded-full border px-4 py-2 aria-pressed:bg-[#14644a] aria-pressed:text-white">All items · {items.length}</button>
+                <button disabled={!!editing} onClick={() => setMissingOnly(true)} aria-pressed={missingOnly}
+                  className="rounded-full border px-4 py-2 aria-pressed:bg-[#963506] aria-pressed:text-white">Missing quantity · {missing.length}</button>
+              </div>
+              {!visible.length && <p role="status">All quantities set. Choose All items to review your order.</p>}
+              {visible.map((item, index) => (
+                <div key={item.id} className="border border-orange-100 rounded-2xl overflow-hidden">
                 <div
                   key={item.id}
                   className="flex items-center justify-between gap-4 rounded-[20px] bg-[#FFF8EF] px-5 py-4 min-h-[72px]"
@@ -302,7 +317,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
                       </span>
                     </div>
                     <p className="mt-1 text-sm font-medium text-[#6B7280]">
-                      {item.quantity ? `${item.quantity} ${item.unit || ''}`.trim() : item.unit || 'Qty not set'}
+                    {item.quantity ? `Order ${item.quantity} ${item.unit || ''}`.trim() : 'Quantity to confirm'}
                       <span aria-hidden="true"> · </span>
                       <span>
                         {item.reason === 'customer_asked'
@@ -318,7 +333,27 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
                     <span className="text-base font-bold text-[#D9480F] tabular-nums">
                       {item.asked_count}× asked
                     </span>
+                    <button className="block mt-2 text-[#14644a] font-bold underline p-2" type="button"
+                      disabled={!!editing && editing !== item.id} aria-expanded={editing === item.id} aria-label={`Edit order for ${item.name}`}
+                      onClick={() => setEditing(editing === item.id ? null : item.id)}>Edit order</button>
                   </div>
+                </div>
+                {editing === item.id && <form className="bg-orange-50 p-4 grid grid-cols-2 gap-3 text-sm" onSubmit={event => {
+                  event.preventDefault();
+                  const data = new FormData(event.currentTarget);
+                  const quantity = Number(data.get('quantity'));
+                  if (!Number.isFinite(quantity) || quantity <= 0) return;
+                  onEditLine(item.id, quantity, String(data.get('unit')).trim());
+                  setEditing(null);
+                  setCopied(false);
+                }}>
+                  <label>Order quantity<input name="quantity" type="number" min="0.001" step="any" required
+                    defaultValue={item.quantity} inputMode="decimal" className="w-full rounded-lg p-3 bg-white border mt-1 text-base" /></label>
+                  <label>Unit<input name="unit" placeholder="kg, bags…" defaultValue={item.unit}
+                    className="w-full rounded-lg p-3 bg-white border mt-1 text-base" /></label>
+                  <button className="rounded-xl bg-[#14644a] p-3 text-white font-bold">Save quantity</button>
+                  <button type="button" onClick={() => setEditing(null)}>Cancel</button>
+                </form>}
                 </div>
               ))}
             </div>
@@ -399,11 +434,13 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
               </div>
 
               <div className="mt-5 space-y-3">
+                {editing && <p role="status">Save or cancel your edit to share this order.</p>}
+                {missing.length > 0 && <p className="text-[#963506]">Review {missing.length} missing quantities. They will appear as “quantity to confirm”.</p>}
                 <a
-                  href={waUrl}
+                  href={editing ? undefined : waUrl} aria-disabled={!!editing}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={onMarkSent}
+                  onClick={editing ? undefined : onMarkSent}
                   className="flex min-h-[60px] w-full items-center justify-center gap-3 rounded-[22px] bg-[#2F9E44] px-6 py-4 text-lg font-bold text-white shadow-md hover:bg-[#278539] active:scale-[0.98] transition-transform"
                 >
                   <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -412,7 +449,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={handleCopy}
+                  disabled={!!editing} onClick={handleCopy}
                   className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-[20px] bg-white px-5 py-3 text-base font-semibold text-[#1F2933] shadow-xs hover:bg-stone-50"
                 >
                   {copied ? (

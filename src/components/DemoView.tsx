@@ -271,6 +271,12 @@ export const DemoView: React.FC<DemoViewProps> = ({ authToken, onBackToLogin }) 
       {showSummary ? (
         <SummaryView
           items={demoItems}
+          onEditLine={(id, quantity, unit) => {
+            setDemoItems(rows => rows.map(row => row.id === id
+              ? { ...row, quantity, unit, updatedAt: new Date().toISOString() } : row));
+            setWhatsappMessage(null);
+            setWhatsappUrl(null);
+          }}
           listName="Demo Shop Stock Notes"
           settings={demoSettings}
           authToken={authToken}

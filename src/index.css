@@ -35,3 +35,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+button[aria-pressed="true"][aria-busy="false"] {outline-offset:4px}
+@media (prefers-reduced-motion:no-preference) {
+  button[aria-pressed="true"][aria-label="Stop and send voice"] {animation: recording-ring 1.5s ease-out infinite}
+  @keyframes recording-ring {
+    from {box-shadow:0 0 0 0 #d9480f66}
+    to {box-shadow:0 0 0 24px #d9480f00}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important; transition-duration:.01ms!important; animation-iteration-count:1!important}
+}

@@ -15,6 +15,7 @@ export const ClarificationModal: React.FC<ClarificationModalProps> = ({
   onSelectOption,
   onDismiss,
 }) => {
+  const [typed, setTyped] = React.useState('');
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1F2933]/55 p-4 backdrop-blur-xs"
@@ -59,6 +60,14 @@ export const ClarificationModal: React.FC<ClarificationModalProps> = ({
           ))}
         </div>
 
+        <form className="mt-4 flex gap-2" onSubmit={event => {
+          event.preventDefault();
+          if (typed.trim() && !isBusy) onSelectOption(typed.trim());
+        }}>
+          <input aria-label="Type exact item" placeholder="Type item or brand" value={typed}
+            onChange={event => setTyped(event.target.value)} className="min-w-0 flex-1 border rounded-xl p-3" />
+          <button disabled={isBusy || !typed.trim()} className="rounded-xl px-4 bg-[#14644a] text-white disabled:opacity-50">Use item</button>
+        </form>
         <button
           type="button"
           disabled={isBusy}

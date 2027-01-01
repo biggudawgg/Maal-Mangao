@@ -231,108 +231,259 @@
 .shop-login__alternatives button:hover:enabled {
   background-color: #f5f6f8;
 }
-
+.shop-login :is(.mm-login-art, .mm-field-icon, .mm-login-arrow, .mm-reveal-wrap, .mm-mobile-demo) {
+  display: none;
+}
 @media (max-width: 800px) {
   .shop-login {
-    grid-template-rows: minmax(max(56px, env(safe-area-inset-top)), 1fr) auto;
+    --shop-green: #07513a;
+    font-family: 'Market Sans', 'Noto Sans Kannada', Arial, sans-serif;
     padding: 0;
-    background-color: #f5e4bf;
-  }
-  .shop-login::before {
-    content: '';
-    place-self: stretch;
-    margin-bottom: -40px;
-    background: url('../assets/images/kirana_shop_hero_1795850587490.jpg') center 40% / cover no-repeat;
-  }
-  .shop-login__art {
-    display: none;
-  }
-  .shop-login__card {
-    display: block;
-    min-height: 0;
-    border-radius: 40px 40px 0 0;
-    box-shadow: 0 -2px 16px #39251018;
-  }
-  .shop-login__panel {
-    padding: 26px 20px max(34px, calc(22px + env(safe-area-inset-bottom)));
-    color: #101013;
-  }
-  .shop-login__fields {
-    width: min(100%, 460px);
-  }
-  .shop-login__install {
-    top: 21px;
-    right: 24px;
-  }
-  .shop-login__panel:has(.shop-login__install > button) {
-    padding-top: 26px;
-  }
-  .shop-login__phone-head {
     display: flex;
-    align-items: center;
-    height: 40px;
-    margin-bottom: 20px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    color: #102d22;
+    background: radial-gradient(ellipse at 50% 14%, #ffffec 0, #eff8da 39%, #d6ecb5 95%);
+    letter-spacing: -0.02em;
   }
-  .shop-login__phone-head button {
+  .shop-login .mm-login-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    flex: 1;
+    gap: 10px;
+    padding: max(env(safe-area-inset-top), 22px) 0 16px;
+  }
+  .mm-display {
+    position: relative;
+    width: 100%;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #f3f3f4;
+    margin: 3px auto 6px;
   }
-  .shop-login__panel[data-show-form='false'] .shop-login__welcome {
+  .mm-display img {
+    width: clamp(194px, 40svh, 352px);
+    max-width: 89vw;
+    filter: drop-shadow(0 15px 9px #47612424);
+  }
+  .mm-display::before {
+    content: '';
+    background: radial-gradient(ellipse, #52511a42, transparent 69%);
+    width: 50%;
+    max-width: 225px;
+    height: 25px;
+    position: absolute;
+    top: 95%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+  .mm-display span,
+  .mm-display i,
+  .mm-display::after {
+    content: '';
     display: block;
+    position: absolute;
+    clip-path: polygon(50% 0, 64% 34%, 100% 50%, 64% 64%, 50% 100%, 36% 65%, 0 50%, 36% 34%);
+    background: #78b257;
+    top: 11%;
+    left: 14%;
+    width: 22px;
+    aspect-ratio: 1;
+    rotate: -10deg;
   }
-  .shop-login__panel[data-show-form='false'] form {
-    display: none;
+  .mm-display i {
+    background: #fba934;
+    left: auto;
+    right: 13%;
+    top: 55%;
+    width: 26px;
   }
-  .shop-login h1 {
-    text-align: left;
-    font-weight: 600;
-    font-size: 24px;
-    letter-spacing: -0.035em;
+  .mm-display::after {
+    width: 13px;
+    top: 21%;
+    left: 10%;
+    background: #e5a326;
   }
-  .shop-login h1 + p {
-    text-align: left;
-    margin: 8px 0 26px;
-    text-wrap: pretty;
-  }
-  .shop-login__primary,
-  .shop-login__alternatives button {
-    min-height: 52px;
-    font-size: 17px;
-    border-radius: 19px;
-  }
-  .shop-login__primary {
-    background-color: #171719;
-  }
-  .shop-login__alternatives {
-    grid-template-columns: 1fr;
-    margin-top: 9px;
-    gap: 9px;
-  }
-  .shop-login__alternatives button:last-child {
-    background: #f2f2f3;
-    border-color: transparent;
-    box-shadow: none;
-  }
+  .shop-login .shop-login__art,
+  .shop-login .mm-desktop-demo,
   .shop-login__alternatives button:last-child svg,
   .shop-login__divider {
     display: none;
   }
+  .shop-login__card {
+    min-height: 0;
+    display: block;
+    border-radius: 32px 32px 0 0;
+    width: min(100%, 550px);
+    margin-inline: auto;
+    box-shadow: 0 -3px 28px #475b2520;
+  }
+  .shop-login__panel {
+    padding: 26px clamp(20px, 6vw, 36px) max(env(safe-area-inset-bottom), 17px);
+  }
+  .shop-login__fields {
+    width: 100%;
+  }
+  .shop-login h1 {
+    text-align: left;
+    font-size: clamp(28px, 7vw, 34px);
+    font-weight: 730;
+    letter-spacing: -0.05em;
+  }
+  .shop-login h1 + p {
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    text-align: left;
+    color: #5f6e65;
+    text-wrap: pretty;
+    margin: 6px 0 18px;
+  }
+  .shop-login form label {
+    position: relative;
+    color: #33483e;
+    font-size: 14px;
+    font-weight: 620;
+    letter-spacing: -0.012em;
+    margin: 13px 0 0;
+  }
+  .shop-login .mm-field-icon {
+    display: block;
+    position: absolute;
+    bottom: 16px;
+    left: 15px;
+    color: #60756a;
+  }
+  .shop-login form input {
+    height: 50px;
+    margin-top: 7px;
+    border: 1px solid #d9dfd8;
+    background: #f8faf7;
+    border-radius: 14px;
+    padding-left: 42px;
+    color: #193126;
+    letter-spacing: -0.015em;
+  }
+  .shop-login #login-passcode {
+    padding-right: 50px;
+  }
+  .shop-login form input::placeholder {
+    color: #737e78;
+  }
+  .shop-login .mm-reveal-wrap {
+    display: block;
+    position: relative;
+  }
+  .mm-reveal-wrap button {
+    position: absolute;
+    right: 2px;
+    bottom: 1px;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    color: #4b6358;
+    border-radius: 14px;
+  }
+  .shop-login :is(button, input):focus-visible {
+    outline-color: #218860;
+  }
+  .shop-login .shop-login__primary {
+    min-height: 52px;
+    border-radius: 16px;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    font-weight: 650;
+    background: var(--shop-green);
+    margin-top: 20px;
+    gap: 12px;
+  }
+  .shop-login .mm-login-arrow,
+  .shop-login .mm-mobile-demo {
+    display: inline;
+  }
+  .shop-login__primary:enabled:hover {
+    background: #083c2c;
+  }
+  .shop-login__alternatives {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .shop-login__alternatives button {
+    border-radius: 15px;
+    min-height: 48px;
+    color: var(--shop-green);
+    border-color: #d9e2da;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .shop-login__alternatives button:first-child {
+    background: #f4f8f2;
+    border-color: transparent;
+  }
+  .shop-login__alternatives button:first-child svg {
+    width: 14px;
+  }
+  .shop-login__alternatives button:last-child {
+    font-size: 14px;
+    min-height: 44px;
+    border: 0;
+    box-shadow: none;
+  }
+  .shop-login__alternatives .mm-mobile-demo:first-child {
+    color: #56675d;
+    font-weight: 450;
+  }
   .shop-login__note {
     display: block;
-    color: #707177;
-    font-size: 13px;
     text-align: center;
-    margin-top: 28px;
+    color: #657268;
+    font-size: 12px;
+    letter-spacing: 0;
   }
-  .shop-login__note strong {
-    font-weight: 500;
-    color: #101013;
-  }
-  .shop-login__panel[data-show-form='true'] .shop-login__note {
+  .shop-login[data-signup='true'] .mm-display {
     display: none;
+  }
+  .shop-login[data-signup='true'] .mm-login-art {
+    flex: 0 0 auto;
+    padding-block: max(20px, env(safe-area-inset-top)) 20px;
+  }
+  .shop-login[data-signup='true'] .shop-login__card {
+    border-radius: 28px;
+  }
+  .shop-login[data-signup='true'] {
+    padding-bottom: 14px;
+  }
+}
+@media (max-height: 745px) and (max-width: 800px) {
+  .mm-display img {
+    width: clamp(116px, 28svh, 215px);
+  }
+  .shop-login .mm-login-art {
+    padding-top: max(env(safe-area-inset-top), 12px);
+    padding-bottom: 8px;
+    gap: 3px;
+  }
+  .shop-login__panel {
+    padding-block: 20px max(env(safe-area-inset-bottom), 10px);
+  }
+  .shop-login__note {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (max-width: 800px) {
+  .shop-login .mm-display {
+    display: none;
+  }
+}
+@media (min-width: 551px) and (max-width: 800px) {
+  .shop-login__card {
+    border-radius: 30px;
+    margin-bottom: 25px;
   }
 }

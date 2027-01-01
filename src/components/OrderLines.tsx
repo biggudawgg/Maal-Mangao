@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { ArrowUpRight, Check, FileText, Layers, Pencil, X } from 'lucide-react';
 import type { StockItem } from '../shared/types.ts';
 import './OrderLines.css';
+import { Product } from './Product.tsx';
 
 interface OrderLinesProps {
   items: StockItem[];
@@ -123,6 +124,7 @@ export function OrderLines({ items, editing, onEditingChange, onSave }: OrderLin
             ) : (
               <>
                 <th scope="row">
+                  <Product name={item.name} />
                   {item.name}
                   <small>
                     {item.asked_count}× · {reasons[item.reason]}

@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowDown,
   Check,
   Copy,
   MessageCircle,
@@ -9,12 +10,10 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
+import { Completion, Sheet, tote } from './ShopUI.tsx';
 import { OrderLines } from './OrderLines.tsx';
 import type { ShopSettings, StockItem } from '../shared/types.ts';
-import {
-  MicrophoneRecorder,
-  isAudioRecordingSupported,
-} from '../voice/audioRecorder.ts';
+import { MicrophoneRecorder, isAudioRecordingSupported } from '../voice/audioRecorder.ts';
 import { playFeedbackBeep } from '../voice/tts.ts';
 
 interface SummaryViewProps {
@@ -41,9 +40,7 @@ function sortByDemand(items: StockItem[]): StockItem[] {
 
 function buildOrderMessage(items: StockItem[], settings: ShopSettings): string {
   const sorted = sortByDemand(items);
-  const greeting = settings.supplierName?.trim()
-    ? `Namaste ${settings.supplierName.trim()},`
-    : 'Namaste,';
+  const greeting = settings.supplierName?.trim() ? `Namaste ${settings.supplierName.trim()},` : 'Namaste,';
   const dateLabel = new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
@@ -54,9 +51,6 @@ function buildOrderMessage(items: StockItem[], settings: ShopSettings): string {
         ? ` - ${item.quantity}${item.unit ? ' ' + item.unit : ''}`
         : ' - quantity to confirm';
     return `${idx + 1}. ${item.name}${qty}`;
-
-
-
   });
   return [
     greeting,
@@ -71,9 +65,7 @@ function buildWaLink(phone: string, message: string): string {
   const digits = (phone || '').replace(/[^\d]/g, '');
   const normalized = digits.length === 10 ? `91${digits}` : digits;
   const encoded = encodeURIComponent(message);
-  return normalized
-    ? `https://wa.me/${normalized}?text=${encoded}`
-    : `https://wa.me/?text=${encoded}`;
+  return normalized ? `https://wa.me/${normalized}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
 }
 
 export const SummaryView: React.FC<SummaryViewProps> = ({
@@ -94,25 +86,35 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
   if (!recorderRef.current) {
     recorderRef.current = new MicrophoneRecorder();
   }
-  const micSupported = useMemo(() => isAudioRecordingSupported(), []);
+  const micSupported = isAudioRecordingSupported();
 
+  const preview = useRef<HTMLDivElement>(null);
+  const [copyError, setCopyError] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
 
   const [supplierNameDraft, setSupplierNameDraft] = useState(settings.supplierName || '');
   const [supplierPhoneDraft, setSupplierPhoneDraft] = useState(settings.supplierPhone || '');
   const [hasEditedSupplier, setHasEditedSupplier] = useState(false);
+  const [openingMic, setOpeningMic] = useState(false);
   const [isRecordingSupplier, setIsRecordingSupplier] = useState(false);
   const [isProcessingSupplier, setIsProcessingSupplier] = useState(false);
   const [supplierVoiceError, setSupplierVoiceError] = useState<string | null>(null);
 
   useEffect(() => {
-    setSupplierNameDraft(settings.supplierName || '');
-    setSupplierPhoneDraft(settings.supplierPhone || '');
+    setSupplierNameDraft((previous) =>
+      previous.trim() === settings.supplierName ? previous : settings.supplierName || '',
+    );
+    setSupplierPhoneDraft((previous) =>
+      previous.trim() === settings.supplierPhone ? previous : settings.supplierPhone || '',
+    );
   }, [settings.supplierName, settings.supplierPhone]);
 
+  const alive = useRef(true);
   useEffect(() => {
+    alive.current = true;
     return () => {
+      alive.current = false;
       recorderRef.current?.abort();
     };
   }, []);
@@ -126,20 +128,21 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
   const sortedItems = sortByDemand(items);
   const [missingOnly, setMissingOnly] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const missing = sortedItems.filter(item => !item.quantity || item.quantity <= 0);
+  const missing = sortedItems.filter((item) => !item.quantity || item.quantity <= 0);
   const visible = missingOnly ? missing : sortedItems;
-  const useOverride = !hasEditedSupplier && missing.length === 0 && whatsappMessageOverride && whatsappUrlOverride;
+  const useOverride =
+    !hasEditedSupplier && missing.length === 0 && whatsappMessageOverride && whatsappUrlOverride;
   const message =
     useOverride && whatsappMessageOverride
       ? whatsappMessageOverride
       : buildOrderMessage(sortedItems, liveSettings);
   const waUrl =
-    useOverride && whatsappUrlOverride
-      ? whatsappUrlOverride
-      : buildWaLink(supplierPhoneDraft, message);
+    useOverride && whatsappUrlOverride ? whatsappUrlOverride : buildWaLink(supplierPhoneDraft, message);
 
   const applySupplierUpdate = (nextName: string, nextPhone: string) => {
     setHasEditedSupplier(true);
+    setCopied(false);
+    setCopyError(false);
     setSupplierNameDraft(nextName);
     setSupplierPhoneDraft(nextPhone);
     onUpdateSettings?.({
@@ -150,7 +153,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
   };
 
   const handleToggleSupplierMic = async () => {
-    if (!micSupported || isProcessingSupplier) return;
+    if (!micSupported || openingMic || isProcessingSupplier) return;
 
     if (isRecordingSupplier) {
       setIsRecordingSupplier(false);
@@ -187,10 +190,10 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
           setSupplierVoiceError('Could not hear a supplier name or number. Please try again or type.');
           return;
         }
-        applySupplierUpdate(nextName, nextPhone);
+        if (alive.current) applySupplierUpdate(nextName, nextPhone);
       } catch (err) {
         setSupplierVoiceError(
-          err instanceof Error ? err.message : 'Microphone error. Please type supplier name below.'
+          err instanceof Error ? err.message : 'Microphone error. Please type supplier name below.',
         );
       } finally {
         setIsProcessingSupplier(false);
@@ -200,246 +203,230 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
 
     setSupplierVoiceError(null);
     try {
+      setOpeningMic(true);
       await recorderRef.current!.start();
+      if (!alive.current) {
+        recorderRef.current?.abort();
+        return;
+      }
       setIsRecordingSupplier(true);
       playFeedbackBeep('start');
     } catch {
       setIsRecordingSupplier(false);
       setSupplierVoiceError('Microphone permission denied. Please type supplier name below.');
+    } finally {
+      setOpeningMic(false);
     }
   };
-
-  const handleCopy = async () => {
+  const locked = !!editing || isRecordingSupplier || isProcessingSupplier || openingMic;
+  const copy = async () => {
     try {
       await navigator.clipboard.writeText(message);
       setCopied(true);
+      setCopyError(false);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback ignored if clipboard denied
+      setCopyError(true);
     }
   };
-
-  return (
-    <div className="mx-auto w-full max-w-6xl px-3 py-5 pb-28 sm:px-6 md:pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-[56px] inline-flex items-center gap-2 rounded-[20px] bg-white px-5 py-3 text-base font-semibold text-[#1F2933] shadow-sm hover:bg-stone-50"
-        >
-          <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          <span>Back to Counter</span>
+  if (!items.length)
+    return (
+      <section className="mm-no-order">
+        <img src={tote} alt="" />
+        <h1>No items to order yet</h1>
+        <p>Use the counter to add a few products to {listName}.</p>
+        <button className="mm-solid" onClick={onBack}>
+          <ArrowLeft />
+          Back to counter
         </button>
-
-        {items.length > 0 && !confirmClear && (
-          <button
-            type="button"
-            onClick={() => setConfirmClear(true)}
-            className="min-h-[56px] inline-flex items-center gap-2 rounded-[20px] bg-white px-5 py-3 text-base font-semibold text-[#D9480F] shadow-sm hover:bg-red-50"
-          >
-            <Trash2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            <span>Clear List</span>
-          </button>
-        )}
+      </section>
+    );
+  return (
+    <>
+      <div className="mm-page-head">
+        <h1>Order summary</h1>
+        <button className="mm-link mm-danger" disabled={locked} onClick={() => setConfirmClear(true)}>
+          <Trash2 />
+          Clear list
+        </button>
       </div>
-
-      {confirmClear && (
-        <div className="mt-4 rounded-[24px] border border-[#D9480F]/30 bg-white p-5 shadow-md">
-          <p className="text-lg font-bold text-[#1F2933]">
-            Clear all {items.length} items from {listName || "today's list"}?
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                onClearList();
-                setEditing(null);
-                setMissingOnly(false);
-                setConfirmClear(false);
-              }}
-              className="min-h-[56px] rounded-[20px] bg-[#D9480F] px-6 py-3 text-base font-bold text-white hover:bg-[#B83B0A]"
-            >
-              Haan, Clear Karo
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmClear(false)}
-              className="min-h-[56px] rounded-[20px] bg-[#FFF8EF] px-6 py-3 text-base font-semibold text-[#1F2933] hover:bg-stone-100"
-            >
-              Nahi, Keep List
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-5 card-soft p-4 sm:p-7">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <p className="text-sm font-semibold text-[#D9480F]">
-              {listName ? `${listName} · Most asked first` : 'Evening Summary · Most asked first'}
-            </p>
-            <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-[#1F2933] text-balance">
-              WhatsApp pe bhej doon?
-            </h1>
-          </div>
-          <span className="text-base font-bold text-[#6B7280] tabular-nums">
-            {sortedItems.length} {sortedItems.length === 1 ? 'item' : 'items'}
-          </span>
-        </div>
-
-        {sortedItems.length === 0 ? (
-          <div className="mt-6 rounded-[22px] bg-[#FFF8EF] p-8 text-center">
-            <p className="text-xl font-bold text-[#1F2933]">Aaj ki list khaali hai</p>
-            <p className="mt-2 text-base text-[#6B7280]">
-              Go back and tap or hold the orange mic button whenever a customer asks for an out-of-stock item.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-7 lg:pr-3">
-              <div className="mb-3 flex flex-wrap gap-2 text-sm" role="group" aria-label="Order filter">
-                <button
-                  disabled={!!editing}
-                  onClick={() => setMissingOnly(false)}
-                  aria-pressed={!missingOnly}
-                  className="min-h-11 cursor-pointer rounded-lg bg-stone-100 px-3 aria-pressed:bg-[#171717] aria-pressed:text-white"
-                >
-                  All items · {items.length}
-                </button>
-                <button
-                  disabled={!!editing}
-                  onClick={() => setMissingOnly(true)}
-                  aria-pressed={missingOnly}
-                  className="min-h-11 cursor-pointer rounded-lg bg-stone-100 px-3 aria-pressed:bg-[#171717] aria-pressed:text-white"
-                >
-                  Missing quantity · {missing.length}
-                </button>
+      <section className="mm-summary">
+        <div className="mm-review">
+          <div className="mm-ready">
+            <div>
+              <div className="mm-review-title">
+                <h2>{listName || 'Stock list'}</h2>
+                <Completion count={items.length - missing.length} total={items.length} />
               </div>
-              {!visible.length && (
-                <p role="status">All quantities set. Choose All items to review your order.</p>
+              {missing.length ? (
+                <p>
+                  {missing.length} {missing.length === 1 ? 'quantity needs' : 'quantities need'}{' '}
+                  confirmation
+                </p>
+              ) : (
+                <span className="mm-checked">
+                  <Check />
+                  All quantities set
+                </span>
               )}
-              <OrderLines
-                items={visible}
-                editing={editing}
-                onEditingChange={setEditing}
-                onSave={(id, quantity, unit) => {
-                  onEditLine(id, quantity, unit);
-                  setCopied(false);
-                }}
-              />
             </div>
-
-            <div className="min-w-0 lg:col-span-5 flex flex-col justify-between rounded-[22px] bg-[#FFF8EF] p-5">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-[#1F2933]">WhatsApp Order Preview</h2>
-                  <button
-                    type="button"
-                    onClick={onOpenSettings}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9480F] hover:underline"
-                  >
-                    <Settings className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    <span>All Settings</span>
-                  </button>
-                </div>
-
-                {/* Ask user to type or speak Supplier Name & Number right here */}
-                <div className="mt-3 rounded-[18px] bg-white p-3.5 shadow-xs space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#D9480F]">
-                      Supplier details
-                    </p>
-                    {micSupported && (
-                      <button
-                        type="button"
-                        onClick={handleToggleSupplierMic}
-                        disabled={isProcessingSupplier}
-                        className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-[14px] px-3 py-1.5 text-xs font-bold text-white transition-colors ${
-                          isRecordingSupplier
-                            ? 'bg-[#1F2933]'
-                            : 'bg-[#D9480F] hover:bg-[#B83B0A]'
-                        } disabled:opacity-60`}
-                      >
-                        {isRecordingSupplier ? (
-                          <>
-                            <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                            <span>Tap to Stop</span>
-                          </>
-                        ) : (
-                          <>
-                            <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{isProcessingSupplier ? 'Listening...' : 'Speak Supplier'}</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-
-                  <input
-                    type="text"
-                    aria-label="Supplier name"
-                    placeholder="Type supplier name (optional)"
-                    value={supplierNameDraft}
-                    onChange={(e) => applySupplierUpdate(e.target.value, supplierPhoneDraft)}
-                    className="min-h-[48px] w-full rounded-[14px] border border-stone-200 bg-[#FFF8EF] px-3.5 text-base font-medium text-[#1F2933] focus:border-[#D9480F] focus:outline-none"
-                  />
-
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    aria-label="Supplier WhatsApp number"
-                    placeholder="WhatsApp number (optional)"
-                    value={supplierPhoneDraft}
-                    onChange={(e) => applySupplierUpdate(supplierNameDraft, e.target.value)}
-                    className="min-h-[48px] w-full rounded-[14px] border border-stone-200 bg-[#FFF8EF] px-3.5 text-base font-medium text-[#1F2933] focus:border-[#D9480F] focus:outline-none"
-                  />
-
-                  {supplierVoiceError && (
-                    <p className="text-xs font-semibold text-[#D9480F]">{supplierVoiceError}</p>
-                  )}
-                </div>
-
-                <pre className="mt-3 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-[20px] bg-white p-4 font-sans text-sm leading-relaxed text-[#1F2933] shadow-xs">
-                  {message}
-                </pre>
-              </div>
-
-              <div className="mt-5 space-y-3">
-                {editing && <p role="status">Save or cancel your edit to share this order.</p>}
-                {missing.length > 0 && <p className="text-[#963506]">Review {missing.length} missing quantities. They will appear as “quantity to confirm”.</p>}
-                <a
-                  href={editing ? undefined : waUrl} aria-disabled={!!editing}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={editing ? undefined : onMarkSent}
-                  className="flex min-h-[60px] w-full items-center justify-center gap-3 rounded-[22px] bg-[#18773c] aria-disabled:opacity-50 px-6 py-4 text-lg font-bold text-white shadow-md hover:bg-[#12612f] active:scale-[0.98] transition-transform"
-                >
-                  <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Send on WhatsApp</span>
-                </a>
-
-                <button
-                  type="button"
-                  disabled={!!editing} onClick={handleCopy}
-                  className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-[20px] bg-white px-5 py-3 text-base font-semibold text-[#1F2933] shadow-xs hover:bg-stone-50"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-5 w-5 text-[#2F9E44]" strokeWidth={1.75} aria-hidden="true" />
-                      <span className="text-[#2F9E44]">Copied Message</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-5 w-5 text-[#6B7280]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Copy Message</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+            <img src={tote} alt="" />
           </div>
-        )}
-      </div>
-    </div>
+          <button
+            className="mm-jump mm-link"
+            disabled={locked}
+            onClick={() => {
+              preview.current?.focus({ preventScroll: true });
+              preview.current?.scrollIntoView({ block: 'start' });
+            }}
+          >
+            Preview message <ArrowDown />
+          </button>
+          <div className="mm-segments">
+            <button disabled={!!editing} onClick={() => setMissingOnly(false)} aria-pressed={!missingOnly}>
+              All items · {items.length}
+            </button>
+            <button disabled={!!editing} onClick={() => setMissingOnly(true)} aria-pressed={missingOnly}>
+              Missing quantity · {missing.length}
+            </button>
+          </div>
+          {!visible.length ? (
+            <p className="mm-muted" role="status">
+              All quantities set. Choose All items to review your order.
+            </p>
+          ) : (
+            <OrderLines
+              items={visible}
+              editing={editing}
+              onEditingChange={setEditing}
+              onSave={(id, quantity, unit) => {
+                onEditLine(id, quantity, unit);
+                setCopied(false);
+                setCopyError(false);
+              }}
+            />
+          )}
+        </div>
+        <div className="mm-share" ref={preview} tabIndex={-1}>
+          <div className="mm-heading">
+            <h2>Supplier</h2>
+            <button className="mm-icon" onClick={onOpenSettings} aria-label="Open supplier settings">
+              <Settings />
+            </button>
+          </div>
+          <div className="mm-fields">
+            <label>
+              Supplier name
+              <input
+                type="text"
+                value={supplierNameDraft}
+                placeholder="Optional"
+                onChange={(e) => applySupplierUpdate(e.target.value, supplierPhoneDraft)}
+              />
+            </label>
+            <label>
+              Supplier WhatsApp number
+              <input
+                type="tel"
+                value={supplierPhoneDraft}
+                placeholder="Choose a contact in WhatsApp"
+                onChange={(e) => applySupplierUpdate(supplierNameDraft, e.target.value)}
+              />
+            </label>
+            {micSupported && (
+              <button
+                className="mm-soft"
+                onClick={handleToggleSupplierMic}
+                disabled={isProcessingSupplier || openingMic}
+              >
+                {isRecordingSupplier ? (
+                  <>
+                    <Square />
+                    Stop recording
+                  </>
+                ) : (
+                  <>
+                    <Mic />
+                    {openingMic
+                      ? 'Allow microphone access'
+                      : isProcessingSupplier
+                        ? 'Listening…'
+                        : 'Speak supplier details'}
+                  </>
+                )}
+              </button>
+            )}
+            {supplierVoiceError && (
+              <p role="alert" className="mm-error">
+                {supplierVoiceError}
+              </p>
+            )}
+          </div>
+          <div className="mm-heading">
+            <h2>Message preview</h2>
+            <button
+              className="mm-link"
+              aria-label={copied ? 'Copied' : 'Copy message'}
+              aria-live="polite"
+              disabled={locked}
+              onClick={copy}
+            >
+              {copied ? (
+                <>
+                  <Check />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy />
+                  Copy
+                </>
+              )}
+            </button>
+          </div>
+          <pre>{message}</pre>
+          {editing && (
+            <p role="status" className="mm-muted">
+              Save or cancel your edit before sharing.
+            </p>
+          )}
+          {copyError && (
+            <p className="mm-error" role="alert">
+              Copy blocked. Select the preview text and copy it manually.
+            </p>
+          )}
+          <a
+            className="mm-solid mm-wide"
+            href={locked ? undefined : waUrl}
+            aria-disabled={locked}
+            onClick={locked ? undefined : onMarkSent}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle />
+            Send on WhatsApp
+          </a>
+          <button className="mm-link mm-wide mm-back" onClick={onBack}>
+            <ArrowLeft />
+            Back to counter
+          </button>
+        </div>
+      </section>
+      {confirmClear && (
+        <Sheet title="Clear stock list?" close={() => setConfirmClear(false)}>
+          <p>
+            Save a snapshot and remove all {items.length} items from “{listName}”?
+          </p>
+          <div className="mm-pair">
+            <button className="mm-soft" onClick={() => setConfirmClear(false)}>
+              Keep list
+            </button>
+            <button className="mm-solid mm-delete" onClick={onClearList}>
+              Clear list
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </>
   );
 };

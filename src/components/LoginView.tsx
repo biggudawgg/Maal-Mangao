@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, KeyRound, Play, Store, UserPlus } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, KeyRound, Phone, Play, Store, UserPlus } from 'lucide-react';
 import './LoginView.css';
+import { tote, Wordmark } from './ShopUI.tsx';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 
 export interface AuthStatusInfo {
@@ -38,7 +39,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
   const [submitting, setSubmitting] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showPhoneForm, setShowPhoneForm] = useState(false);
+  const [reveal, setReveal] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 800px)');
+    const reset = () => setReveal(false);
+    query.addEventListener('change', reset);
+    return () => query.removeEventListener('change', reset);
+  }, []);
   const formTitle = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -48,7 +55,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
   }, [authStatus, userPickedTab]);
 
   const handleSelectTab = (tab: AuthTab) => {
-    setShowPhoneForm(true);
+    setReveal(false);
     setUserPickedTab(true);
     setActiveTab(tab);
     setErrorMsg(null);
@@ -119,11 +126,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
   const isSignUp = activeTab === 'signup';
 
   const busy = submitting || demoLoading;
-  const AuthIcon = isSignUp ? UserPlus : KeyRound;
+
   const SwitchIcon = isSignUp ? KeyRound : UserPlus;
 
   return (
-    <main className="shop-login">
+    <main className="shop-login" data-signup={isSignUp}>
+      <div className="mm-login-art">
+        <Wordmark />
+        <div className="mm-display">
+          <img src={tote} alt="" />
+          <span aria-hidden="true" />
+          <i aria-hidden="true" />
+        </div>
+      </div>
       <div className="shop-login__card">
         <aside className="shop-login__art">
           <Store aria-hidden="true" size={30} strokeWidth={2.5} />
@@ -133,43 +148,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
           </div>
         </aside>
 
-        <section className="shop-login__panel" data-show-form={showPhoneForm}>
+        <section className="shop-login__panel">
           <div className="shop-login__fields">
-            <div className="shop-login__phone-head">
-              {showPhoneForm ? (
-                <button
-                  type="button"
-                  disabled={busy}
-                  aria-label="Back to account options"
-                  onClick={() => {
-                    setErrorMsg(null);
-                    setShowPhoneForm(false);
-                  }}
-                >
-                  <ArrowLeft aria-hidden="true" />
-                </button>
-              ) : (
-                <Store size={36} aria-hidden="true" strokeWidth={2.2} />
-              )}
-            </div>
             <div className="shop-login__install">
               <PWAInstallButton />
             </div>
-            <div className="shop-login__welcome">
-              <h1>Get started</h1>
-              <p>Use Maal Mangao to turn stock notes into a WhatsApp order for your supplier.</p>
-              <button
-                type="button"
-                className="shop-login__primary"
-                disabled={busy || !authStatus}
-                onClick={() => handleSelectTab(activeTab)}
-              >
-                <AuthIcon size={19} aria-hidden="true" />
-                {isSignUp ? 'Create shop account' : 'Sign In'}
-              </button>
-            </div>
-
-            <form onSubmit={handleAuthSubmit} onFocus={() => setShowPhoneForm(true)}>
+            <form onSubmit={handleAuthSubmit}>
               <h1 ref={formTitle} tabIndex={-1} className="outline-none">
                 {isSignUp ? 'Set up your shop' : 'Welcome back!'}
               </h1>
@@ -182,6 +166,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
               {isSignUp && (
                 <label htmlFor="login-shop-name">
                   Shop name
+                  <Store className="mm-field-icon" size={17} aria-hidden="true" />
                   <input
                     id="login-shop-name"
                     type="text"
@@ -197,6 +182,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
               <label htmlFor="login-identifier">
                 Phone number or username
                 {!isSignUp && authStatus?.usesEnvPasscode && <span> (optional for shop key)</span>}
+                <Phone className="mm-field-icon" size={17} aria-hidden="true" />
                 <input
                   id="login-identifier"
                   type="text"
@@ -209,9 +195,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
               </label>
               <label htmlFor="login-passcode">
                 {isSignUp ? 'Create passcode (4+ characters)' : 'Passcode'}
+                <KeyRound className="mm-field-icon" size={17} aria-hidden="true" />
                 <input
                   id="login-passcode"
-                  type="password"
+                  type={reveal ? 'text' : 'password'}
                   required
                   minLength={4}
                   autoComplete={isSignUp ? 'new-password' : 'current-password'}
@@ -220,9 +207,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
                   onChange={(e) => setPasscode(e.target.value)}
                 />
               </label>
+              <div className="mm-reveal-wrap">
+                <button
+                  type="button"
+                  aria-label={reveal ? 'Hide passcode' : 'Show passcode'}
+                  onClick={() => setReveal(!reveal)}
+                >
+                  {reveal ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
               {isSignUp && (
                 <label htmlFor="login-confirm-passcode">
                   Confirm passcode
+                  <KeyRound className="mm-field-icon" size={17} aria-hidden="true" />
                   <input
                     id="login-confirm-passcode"
                     type="password"
@@ -237,6 +234,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
               )}
               <button type="submit" className="shop-login__primary" disabled={busy || !authStatus}>
                 {submitting ? 'Please wait…' : isSignUp ? 'Create shop account' : 'Sign In'}
+                <ArrowRight size={19} className="mm-login-arrow" aria-hidden="true" />
               </button>
               <div aria-hidden="true" className="shop-login__divider">
                 or
@@ -251,20 +249,22 @@ export const LoginView: React.FC<LoginViewProps> = ({ authStatus, onAuthenticate
             <div className="shop-login__alternatives">
               <button type="button" onClick={handleOpenDemo} disabled={busy}>
                 <Play size={17} fill="currentColor" aria-hidden="true" />
-                {demoLoading ? 'Opening demo…' : 'Demo Page'}
+                <span className="mm-desktop-demo">{demoLoading ? 'Opening demo…' : 'Demo Page'}</span>
+                <span className="mm-mobile-demo">{demoLoading ? 'Opening demo…' : 'Try the demo'}</span>
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => handleSelectTab(isSignUp ? 'signin' : 'signup')}
               >
+                <span aria-hidden="true" className="mm-mobile-demo">
+                  {isSignUp ? 'Already registered?' : 'New here?'}
+                </span>
                 <SwitchIcon size={18} aria-hidden="true" />
                 {isSignUp ? 'Sign In' : 'Create account'}
               </button>
             </div>
-            <p className="shop-login__note">
-              Your stock notes stay <strong>on this device.</strong>
-            </p>
+            <p className="shop-login__note">Stock notes stay on this device.</p>
           </div>
         </section>
       </div>

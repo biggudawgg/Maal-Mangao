@@ -9,6 +9,7 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
+import { OrderLines } from './OrderLines.tsx';
 import type { ShopSettings, StockItem } from '../shared/types.ts';
 import {
   MicrophoneRecorder,
@@ -219,7 +220,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-5 pb-28 sm:px-6 md:pb-10">
+    <div className="mx-auto w-full max-w-6xl px-3 py-5 pb-28 sm:px-6 md:pb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
@@ -252,6 +253,8 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
               type="button"
               onClick={() => {
                 onClearList();
+                setEditing(null);
+                setMissingOnly(false);
                 setConfirmClear(false);
               }}
               className="min-h-[56px] rounded-[20px] bg-[#D9480F] px-6 py-3 text-base font-bold text-white hover:bg-[#B83B0A]"
@@ -269,7 +272,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
         </div>
       )}
 
-      <div className="mt-5 card-soft p-6">
+      <div className="mt-5 card-soft p-4 sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="text-sm font-semibold text-[#D9480F]">
@@ -293,72 +296,40 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7 space-y-3">
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Order filter">
-                <button disabled={!!editing} onClick={() => setMissingOnly(false)} aria-pressed={!missingOnly}
-                  className="rounded-full border px-4 py-2 aria-pressed:bg-[#14644a] aria-pressed:text-white">All items · {items.length}</button>
-                <button disabled={!!editing} onClick={() => setMissingOnly(true)} aria-pressed={missingOnly}
-                  className="rounded-full border px-4 py-2 aria-pressed:bg-[#963506] aria-pressed:text-white">Missing quantity · {missing.length}</button>
-              </div>
-              {!visible.length && <p role="status">All quantities set. Choose All items to review your order.</p>}
-              {visible.map((item, index) => (
-                <div key={item.id} className="border border-orange-100 rounded-2xl overflow-hidden">
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 rounded-[20px] bg-[#FFF8EF] px-5 py-4 min-h-[72px]"
+            <div className="min-w-0 lg:col-span-7 lg:pr-3">
+              <div className="mb-3 flex flex-wrap gap-2 text-sm" role="group" aria-label="Order filter">
+                <button
+                  disabled={!!editing}
+                  onClick={() => setMissingOnly(false)}
+                  aria-pressed={!missingOnly}
+                  className="min-h-11 cursor-pointer rounded-lg bg-stone-100 px-3 aria-pressed:bg-[#171717] aria-pressed:text-white"
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="text-sm font-bold text-[#6B7280] tabular-nums">
-                        {index + 1}.
-                      </span>
-                      <span className="text-xl font-bold text-[#1F2933] truncate">
-                        {item.name}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm font-medium text-[#6B7280]">
-                    {item.quantity ? `Order ${item.quantity} ${item.unit || ''}`.trim() : 'Quantity to confirm'}
-                      <span aria-hidden="true"> · </span>
-                      <span>
-                        {item.reason === 'customer_asked'
-                          ? 'Customer asked'
-                          : item.reason === 'running_low'
-                            ? 'Running low'
-                            : 'Out of stock'}
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 text-right">
-                    <span className="text-base font-bold text-[#D9480F] tabular-nums">
-                      {item.asked_count}× asked
-                    </span>
-                    <button className="block mt-2 text-[#14644a] font-bold underline p-2" type="button"
-                      disabled={!!editing && editing !== item.id} aria-expanded={editing === item.id} aria-label={`Edit order for ${item.name}`}
-                      onClick={() => setEditing(editing === item.id ? null : item.id)}>Edit order</button>
-                  </div>
-                </div>
-                {editing === item.id && <form className="bg-orange-50 p-4 grid grid-cols-2 gap-3 text-sm" onSubmit={event => {
-                  event.preventDefault();
-                  const data = new FormData(event.currentTarget);
-                  const quantity = Number(data.get('quantity'));
-                  if (!Number.isFinite(quantity) || quantity <= 0) return;
-                  onEditLine(item.id, quantity, String(data.get('unit')).trim());
-                  setEditing(null);
+                  All items · {items.length}
+                </button>
+                <button
+                  disabled={!!editing}
+                  onClick={() => setMissingOnly(true)}
+                  aria-pressed={missingOnly}
+                  className="min-h-11 cursor-pointer rounded-lg bg-stone-100 px-3 aria-pressed:bg-[#171717] aria-pressed:text-white"
+                >
+                  Missing quantity · {missing.length}
+                </button>
+              </div>
+              {!visible.length && (
+                <p role="status">All quantities set. Choose All items to review your order.</p>
+              )}
+              <OrderLines
+                items={visible}
+                editing={editing}
+                onEditingChange={setEditing}
+                onSave={(id, quantity, unit) => {
+                  onEditLine(id, quantity, unit);
                   setCopied(false);
-                }}>
-                  <label>Order quantity<input name="quantity" type="number" min="0.001" step="any" required
-                    defaultValue={item.quantity} inputMode="decimal" className="w-full rounded-lg p-3 bg-white border mt-1 text-base" /></label>
-                  <label>Unit<input name="unit" placeholder="kg, bags…" defaultValue={item.unit}
-                    className="w-full rounded-lg p-3 bg-white border mt-1 text-base" /></label>
-                  <button className="rounded-xl bg-[#14644a] p-3 text-white font-bold">Save quantity</button>
-                  <button type="button" onClick={() => setEditing(null)}>Cancel</button>
-                </form>}
-                </div>
-              ))}
+                }}
+              />
             </div>
 
-            <div className="lg:col-span-5 flex flex-col justify-between rounded-[22px] bg-[#FFF8EF] p-5">
+            <div className="min-w-0 lg:col-span-5 flex flex-col justify-between rounded-[22px] bg-[#FFF8EF] p-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-lg font-bold text-[#1F2933]">WhatsApp Order Preview</h2>
@@ -376,14 +347,14 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
                 <div className="mt-3 rounded-[18px] bg-white p-3.5 shadow-xs space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-bold text-[#D9480F]">
-                      Supplier Name &amp; Number (Type or Speak)
+                      Supplier details
                     </p>
                     {micSupported && (
                       <button
                         type="button"
                         onClick={handleToggleSupplierMic}
                         disabled={isProcessingSupplier}
-                        className={`min-h-[40px] inline-flex items-center gap-1.5 rounded-[14px] px-3 py-1.5 text-xs font-bold text-white transition-colors ${
+                        className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-[14px] px-3 py-1.5 text-xs font-bold text-white transition-colors ${
                           isRecordingSupplier
                             ? 'bg-[#1F2933]'
                             : 'bg-[#D9480F] hover:bg-[#B83B0A]'
@@ -417,7 +388,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
                     type="tel"
                     inputMode="tel"
                     aria-label="Supplier WhatsApp number"
-                    placeholder="WhatsApp number (optional, e.g. 9845098765)"
+                    placeholder="WhatsApp number (optional)"
                     value={supplierPhoneDraft}
                     onChange={(e) => applySupplierUpdate(supplierNameDraft, e.target.value)}
                     className="min-h-[48px] w-full rounded-[14px] border border-stone-200 bg-[#FFF8EF] px-3.5 text-base font-medium text-[#1F2933] focus:border-[#D9480F] focus:outline-none"
@@ -428,7 +399,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
                   )}
                 </div>
 
-                <pre className="mt-3 whitespace-pre-wrap rounded-[20px] bg-white p-4 font-sans text-sm leading-relaxed text-[#1F2933] shadow-xs">
+                <pre className="mt-3 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-[20px] bg-white p-4 font-sans text-sm leading-relaxed text-[#1F2933] shadow-xs">
                   {message}
                 </pre>
               </div>
@@ -441,7 +412,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={editing ? undefined : onMarkSent}
-                  className="flex min-h-[60px] w-full items-center justify-center gap-3 rounded-[22px] bg-[#2F9E44] px-6 py-4 text-lg font-bold text-white shadow-md hover:bg-[#278539] active:scale-[0.98] transition-transform"
+                  className="flex min-h-[60px] w-full items-center justify-center gap-3 rounded-[22px] bg-[#18773c] aria-disabled:opacity-50 px-6 py-4 text-lg font-bold text-white shadow-md hover:bg-[#12612f] active:scale-[0.98] transition-transform"
                 >
                   <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                   <span>Send on WhatsApp</span>

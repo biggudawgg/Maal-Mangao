@@ -1,0 +1,338 @@
+.shop-login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: max(24px, 4vh) 4vw;
+  color: #13151d;
+  background: #fafafa;
+  letter-spacing: -0.028em;
+}
+
+.shop-login__card {
+  display: grid;
+  grid-template-columns: 51.4% 1fr;
+  width: min(100%, 1126px);
+  min-height: clamp(620px, 85vh, 740px);
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 24px #252c380a;
+}
+
+/* The horizon and light are painted with gradients, so they scale with the panel. */
+.shop-login__art {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  color: #f5f8ff;
+  padding: 30px 28px;
+  background:
+    radial-gradient(
+      ellipse 76% 55% at 98% 1%,
+      #c2efff 0 15%,
+      #58c2ff 39%,
+      #2461cf 56%,
+      #092662 76%,
+      transparent
+    ),
+    radial-gradient(ellipse 54% 116% at 96% 68%, #011035 5%, #0c306e 53%, transparent),
+    linear-gradient(93deg, #060e20 19%, #1b52b2 45%, #0c327c 84%);
+}
+
+.shop-login__art::before,
+.shop-login__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 34% 104% at 39% -4%, #296cd1 0%, #194da9 27%, #05225899 62%, transparent 77%),
+    radial-gradient(ellipse 69% 56% at 0 0, #12397a 0%, transparent 72%),
+    radial-gradient(ellipse 39% 45% at 55% 60%, #154092aa 0%, transparent 64%),
+    linear-gradient(100deg, #04060b 6%, #081434 30%, #011237 57%, #0b3c8c);
+  mask-image: radial-gradient(ellipse 258% 184% at -178% -31%, black 97%, #000a 99%, transparent 101%);
+}
+
+.shop-login__art::after {
+  background:
+    radial-gradient(ellipse 56% 37% at 100% 16%, #c6f1ff 0 43%, transparent 75%),
+    linear-gradient(162deg, transparent 24%, #63c5ff 36%, #468dff 52%, transparent 72%);
+  mask-image: radial-gradient(
+    ellipse 258% 184% at -178% -31%,
+    transparent 98%,
+    #0005 99.65%,
+    black 100%,
+    #0006 100.6%,
+    transparent 106%
+  );
+}
+
+.shop-login__art p {
+  font-size: 19px;
+  margin-bottom: 16px;
+}
+
+.shop-login__art h2 {
+  font-size: clamp(24px, 2.1vw, 28px);
+  max-width: 17em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.shop-login__panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 36px 7%;
+}
+
+.shop-login__fields {
+  width: min(100%, 390px);
+}
+.shop-login__install {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+}
+.shop-login__panel:has(.shop-login__install > button) {
+  padding-top: 60px;
+}
+.shop-login__phone-head,
+.shop-login__welcome,
+.shop-login__note {
+  display: none;
+}
+.shop-login h1 {
+  font-size: clamp(28px, 2.7vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.052em;
+  font-weight: 650;
+  text-align: center;
+}
+
+.shop-login h1 + p {
+  text-align: center;
+  color: #707177;
+  margin: 14px 0 20px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.shop-login label {
+  display: block;
+  font-weight: 500;
+  line-height: 1.25;
+  margin-top: 12px;
+}
+
+.shop-login label span {
+  color: #60616a;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.shop-login input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #dbdce0;
+  border-radius: 8px;
+  height: 44px;
+  padding-inline: 12px;
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  box-shadow: 0 1px 3px #20212b05;
+}
+
+.shop-login input::placeholder {
+  color: #787980;
+}
+.shop-login :is(button, input):focus-visible {
+  outline: 2px solid #2461cf;
+  outline-offset: 2px;
+}
+.shop-login button {
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    box-shadow 150ms;
+}
+
+.shop-login__primary,
+.shop-login__alternatives button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.25;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.shop-login__primary {
+  margin-top: 26px;
+  color: white;
+  background-color: #13151d;
+  min-height: 49px;
+}
+
+.shop-login__divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #757579;
+  font-size: 13px;
+  margin: 24px 0;
+}
+
+.shop-login__divider::before,
+.shop-login__divider::after {
+  content: '';
+  height: 1px;
+  background-color: #e2e3e5;
+  flex: 1;
+}
+
+.shop-login__alternatives {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.shop-login__alternatives button {
+  border: 1px solid #e6e6e8;
+  min-height: 45px;
+  font-size: 14px;
+  box-shadow: 0 1px 3px #20212b05;
+}
+
+.shop-login__error {
+  margin-block: 12px;
+  font-size: 15px;
+  color: #ad2424;
+}
+
+.shop-login button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.shop-login__primary:hover:enabled {
+  background-color: #25304c;
+}
+.shop-login__alternatives button:hover:enabled {
+  background-color: #f5f6f8;
+}
+
+@media (max-width: 800px) {
+  .shop-login {
+    grid-template-rows: minmax(max(56px, env(safe-area-inset-top)), 1fr) auto;
+    padding: 0;
+    background-color: #f5e4bf;
+  }
+  .shop-login::before {
+    content: '';
+    place-self: stretch;
+    margin-bottom: -40px;
+    background: url('../assets/images/kirana_shop_hero_1795850587490.jpg') center 40% / cover no-repeat;
+  }
+  .shop-login__art {
+    display: none;
+  }
+  .shop-login__card {
+    display: block;
+    min-height: 0;
+    border-radius: 40px 40px 0 0;
+    box-shadow: 0 -2px 16px #39251018;
+  }
+  .shop-login__panel {
+    padding: 26px 20px max(34px, calc(22px + env(safe-area-inset-bottom)));
+    color: #101013;
+  }
+  .shop-login__fields {
+    width: min(100%, 460px);
+  }
+  .shop-login__install {
+    top: 21px;
+    right: 24px;
+  }
+  .shop-login__panel:has(.shop-login__install > button) {
+    padding-top: 26px;
+  }
+  .shop-login__phone-head {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    margin-bottom: 20px;
+  }
+  .shop-login__phone-head button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #f3f3f4;
+  }
+  .shop-login__panel[data-show-form='false'] .shop-login__welcome {
+    display: block;
+  }
+  .shop-login__panel[data-show-form='false'] form {
+    display: none;
+  }
+  .shop-login h1 {
+    text-align: left;
+    font-weight: 600;
+    font-size: 24px;
+    letter-spacing: -0.035em;
+  }
+  .shop-login h1 + p {
+    text-align: left;
+    margin: 8px 0 26px;
+    text-wrap: pretty;
+  }
+  .shop-login__primary,
+  .shop-login__alternatives button {
+    min-height: 52px;
+    font-size: 17px;
+    border-radius: 19px;
+  }
+  .shop-login__primary {
+    background-color: #171719;
+  }
+  .shop-login__alternatives {
+    grid-template-columns: 1fr;
+    margin-top: 9px;
+    gap: 9px;
+  }
+  .shop-login__alternatives button:last-child {
+    background: #f2f2f3;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .shop-login__alternatives button:last-child svg,
+  .shop-login__divider {
+    display: none;
+  }
+  .shop-login__note {
+    display: block;
+    color: #707177;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 28px;
+  }
+  .shop-login__note strong {
+    font-weight: 500;
+    color: #101013;
+  }
+  .shop-login__panel[data-show-form='true'] .shop-login__note {
+    display: none;
+  }
+}
